@@ -66,6 +66,7 @@ We have several packages which live in this repository. Changes are tracked sepa
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
 
 * [#879](https://github.com/knurling-rs/defmt/pull/879) Load string indices with inline asm to save space on ARMv7+
+* [#1136](https://github.com/knurling-rs/defmt/pull/1136) Fix the "Newtypes" book example and document that `Format::format` must not be called directly
 
 ### [defmt-v1.2.0] (2026-10-15)
 
