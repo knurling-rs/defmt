@@ -114,10 +114,16 @@ struct MyU8 { inner: u8 }
 
 impl defmt::Format for MyU8 {
     fn format(&self, f: defmt::Formatter) {
-        self.inner.format(f)
+        defmt::write!(f, "{}", self.inner)
     }
 }
 ```
+
+> [!WARNING]
+> Do *not* call `Format::format` directly (for example `self.inner.format(f)`).
+> The `format` method is an implementation detail that the logging macros wrap with internal bookkeeping.
+> Calling it directly can cause infinite recursion and a stack overflow at runtime.
+> Always use `defmt::write!` to delegate to the inner value's `Format` implementation, as shown in [Manual implementation with `write!`](#manual-implementation-with-write).
 
 ## Uncompressed adapters
 
