@@ -13,7 +13,7 @@ mod display_hint;
 mod tests;
 mod types;
 
-use std::{borrow::Cow, ops::Range};
+use std::{borrow::Cow, collections::BTreeMap, ops::Range};
 
 pub use crate::{
     display_hint::{DisplayHint, TimePrecision},
@@ -431,15 +431,14 @@ pub fn parse_with_warnings(
     }
 
     // Check for argument type conflicts.
-    let mut args = Vec::new();
+    // Sparse indices come from the format string, so never allocate up to the largest one.
+    let mut args = BTreeMap::new();
     for frag in &fragments {
         if let Fragment::Parameter(Parameter { index, ty, .. }) = frag {
-            if args.len() <= *index {
-                args.resize(*index + 1, None);
-            }
-
-            match &args[*index] {
-                None => args[*index] = Some(ty.clone()),
+            match args.get(index) {
+                None => {
+                    args.insert(*index, ty.clone());
+                }
                 Some(other_ty) => match (other_ty, ty) {
                     (Type::BitField(_), Type::BitField(_)) => {} // FIXME: Bitfield range shouldn't be part of the type.
                     (a, b) if a != b => {
@@ -452,8 +451,8 @@ pub fn parse_with_warnings(
     }
 
     // Check that argument indices are dense (all arguments must be used).
-    for (index, arg) in args.iter().enumerate() {
-        if arg.is_none() {
+    for (index, actual_index) in args.keys().enumerate() {
+        if index != *actual_index {
             return Err(Error::UnusedArgument(index));
         }
     }
