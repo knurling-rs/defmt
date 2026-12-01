@@ -42,7 +42,8 @@ fn main() -> ! {
         static __DEFMT_MARKER_END: u8;
     }
     // Decoder-only metadata must not consume wire-format indices.
-    let end = core::ptr::addr_of!(__DEFMT_MARKER_END) as usize;
+    #[allow(unused_unsafe)] // Required before Rust 1.82.
+    let end = unsafe { core::ptr::addr_of!(__DEFMT_MARKER_END) as usize };
     defmt::assert!(end <= defmt::runtime_anchor());
 
     defmt::info!("Flags::empty(): {}", Flags::empty());
