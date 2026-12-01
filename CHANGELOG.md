@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 # Cargo Workspaces
 
 * [#1011](https://github.com/knurling-rs/defmt/pull/1011) Add a Cargo.lock to the root workspace to support reproducible binary crate builds such as `defmt-print`. Resolves [#1000](https://github.com/knurling-rs/defmt/pull/1000)
+* [#1138](https://github.com/knurling-rs/defmt/pull/1138) Check in CI that the tracked `Cargo.lock` files are up to date with their `Cargo.toml` manifests. Resolves [#1107](https://github.com/knurling-rs/defmt/issues/1107)
 
 # Packages
 We have several packages which live in this repository. Changes are tracked separately.
