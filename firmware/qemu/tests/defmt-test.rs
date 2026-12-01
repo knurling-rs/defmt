@@ -74,7 +74,7 @@ mod tests {
     #[test]
     #[ignore]
     fn ignored() -> Result<(), ()> {
-        Err(())
+        panic!("`#[ignore]`d tests must not run")
     }
 
     #[test]
