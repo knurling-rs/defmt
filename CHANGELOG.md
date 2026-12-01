@@ -750,6 +750,8 @@ Initial release
 
 ### [defmt-parser-next]
 
+* [#1132](https://github.com/knurling-rs/defmt/pull/1132) Store parsed argument types in a `BTreeMap` instead of a `Vec` resized to the highest index. A format string with a large sparse index, such as `{222222222232222}{}`, now returns `Err(UnusedArgument)` instead of attempting a multi-gigabyte allocation.
+
 ### [defmt-parser-v1.1.0] (2026-10-15)
 
 * [#1083](https://github.com/knurling-rs/defmt/pull/1083) A bitfield spec whose leading number is not followed by a complete `..end`, such as `{=8}` or `{=0.}`, now returns `Err(InvalidTypeSpecifier)` instead of panicking.
