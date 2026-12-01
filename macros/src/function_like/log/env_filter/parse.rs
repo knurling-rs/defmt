@@ -15,7 +15,8 @@ pub(crate) struct ModulePath {
 /// Parses the contents of the `DEFMT_LOG` env var
 pub(crate) fn defmt_log(input: &str) -> impl Iterator<Item = syn::Result<Entry>> + '_ {
     input
-        .rsplit(',')
+        .rsplit([',', '\n'])
+        .map(str::trim)
         .filter(|entry| !entry.is_empty())
         .map(|entry| {
             if let Some((path, log_level)) = entry.rsplit_once('=') {
@@ -122,6 +123,48 @@ mod tests {
                 Entry::ModulePath(ModulePath {
                     segments: vec!["krate".to_string()]
                 }),
+                Entry::ModulePathLogLevel {
+                    module_path: ModulePath {
+                        segments: vec!["krate".to_string()]
+                    },
+                    log_level: Some(Level::Info)
+                },
+            ],
+            entries.as_slice()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn accepts_multiline_configuration() -> syn::Result<()> {
+        let entries =
+            defmt_log("krate=info,\nkrate::module=trace").collect::<syn::Result<Vec<_>>>()?;
+        assert_eq!(
+            [
+                Entry::ModulePathLogLevel {
+                    module_path: ModulePath {
+                        segments: vec!["krate".to_string(), "module".to_string()]
+                    },
+                    log_level: Some(Level::Trace)
+                },
+                Entry::ModulePathLogLevel {
+                    module_path: ModulePath {
+                        segments: vec!["krate".to_string()]
+                    },
+                    log_level: Some(Level::Info)
+                },
+            ],
+            entries.as_slice()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn accepts_whitespace_around_entries() -> syn::Result<()> {
+        let entries = defmt_log(" krate=info , debug ").collect::<syn::Result<Vec<_>>>()?;
+        assert_eq!(
+            [
+                Entry::LogLevel(Some(Level::Debug)),
                 Entry::ModulePathLogLevel {
                     module_path: ModulePath {
                         segments: vec!["krate".to_string()]
