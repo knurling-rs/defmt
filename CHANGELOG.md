@@ -62,7 +62,6 @@ We have several packages which live in this repository. Changes are tracked sepa
 
 ### [defmt-next]
 
-* [#1131](https://github.com/knurling-rs/defmt/pull/1131) Keep bitflags metadata outside the 16-bit wire-format index range.
 * [#1109](https://github.com/knurling-rs/defmt/pull/1109) Optimize enum encoding to reduce code size
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
 
@@ -973,6 +972,8 @@ Initial release
 [defmt-test-v0.1.0]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.1.0
 
 ### [defmt-test-next]
+
+* [#1134](https://github.com/knurling-rs/defmt/pull/1134) `defmt-test`: do not run tests annotated with `#[ignore]`
 
 ### [defmt-test-v0.5.1] (2026-10-15)
 
