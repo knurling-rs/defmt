@@ -467,7 +467,9 @@ fn tests_impl(args: TokenStream, input: TokenStream) -> parse::Result<TokenStrea
             quote!(#ident())
         };
         if ignore {
-            unit_test_calls.push(quote!(let _ = #call;));
+            // reference the test function without calling it, so it is not
+            // flagged as dead code
+            unit_test_calls.push(quote!(let _ = #ident;));
         } else {
             unit_test_calls.push(quote!(
                 #before_each_call;
