@@ -307,3 +307,19 @@ fn braces_by_pairing(#[case] literal: &str, #[case] expected: Result<(), Warning
 fn braces_by_parity(#[case] literal: &str, #[case] expected: Result<(), Error>) {
     assert_eq!(check_braces_by_parity(literal), expected);
 }
+
+#[test]
+fn sparse_argument_indices_do_not_allocate_by_index() {
+    for mode in [ParserMode::Strict, ParserMode::ForwardsCompatible] {
+        for index in [222222222232222usize, usize::MAX] {
+            assert_eq!(
+                parse(&format!("{{{index}}}{{}}"), mode),
+                Err(Error::UnusedArgument(1))
+            );
+            assert_eq!(
+                parse(&format!("{{{index}=u8}}{{{index}=u16}}"), mode),
+                Err(Error::ConflictingTypes(index, Type::U8, Type::U16))
+            );
+        }
+    }
+}
