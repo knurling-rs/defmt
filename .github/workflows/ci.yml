@@ -181,6 +181,21 @@ jobs:
       - name: Run backward compatibility test
         run: cargo xtask test-backcompat
 
+  lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set Rust version
+        uses: ./.github/actions/update-rust
+        with:
+          toolchain: "stable"
+      - name: Check that the tracked lockfiles are up to date
+        run: |
+          cargo metadata --locked --format-version 1 > /dev/null
+          cargo metadata --locked --format-version 1 --manifest-path firmware/Cargo.toml > /dev/null
+          cargo metadata --locked --format-version 1 --manifest-path defmt-03/Cargo.toml > /dev/null
+
   ci-success:
     name: CI finished successfully
     runs-on: ubuntu-latest
@@ -191,6 +206,7 @@ jobs:
       - cargo-deny
       - lint
       - lint-cross
+      - lockfiles
       - ui
       - mdbook
       - qemu-snapshot
