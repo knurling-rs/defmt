@@ -471,6 +471,7 @@ Initial release
 ### [defmt-macros-next]
 
 * [#1117](https://github.com/knurling-rs/defmt/pull/1117) Fix `#[derive(Format)]` enums with exactly 256 or 65536 variants encoding a wider discriminant than the decoder reads
+* [#1139](https://github.com/knurling-rs/defmt/pull/1139) Make the `format()` method of `#[derive(Format)]` implementations encode the value instead of panicking, so manual `Format` impls can delegate to derived ones (fixes [#1002](https://github.com/knurling-rs/defmt/issues/1002))
 
 ### [defmt-macros-v1.2.0] (2026-10-15)
 
