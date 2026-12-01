@@ -42,6 +42,12 @@ use crate::{export, Formatter, Str};
 ///     }
 /// }
 /// ```
+///
+/// **Warning**: Do not call [`Format::format`] directly. It is an implementation detail that the
+/// logging macros wrap with internal bookkeeping; calling it directly (for example to delegate to
+/// an inner value in a manual implementation) can cause infinite recursion and a stack overflow.
+/// Use the [`write!`] macro instead, e.g. `write!(fmt, "{}", self.inner)`.
+///
 /// **Note** Some implementations of standard types like `Vec<T>` are hidden behind the `alloc` feature flag.
 pub trait Format {
     /// Writes the defmt representation of `self` to `fmt`.
