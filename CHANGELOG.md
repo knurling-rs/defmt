@@ -973,6 +973,8 @@ Initial release
 
 ### [defmt-test-next]
 
+* [#1135](https://github.com/knurling-rs/defmt/pull/1135) `defmt-test`: do not run tests annotated with `#[ignore]`
+
 ### [defmt-test-v0.5.1] (2026-10-15)
 
 * [#1102](https://github.com/knurling-rs/defmt/pull/1102) Bump `syn` to v3
