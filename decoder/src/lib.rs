@@ -531,6 +531,27 @@ mod tests {
     }
 
     #[test]
+    fn display_colored_emits_ansi_codes() {
+        let entries = vec![TableEntry::new_without_symbol(
+            Tag::Info,
+            "Hello, world!".to_owned(),
+        )];
+        let table = test_table(entries);
+
+        let bytes = [0, 0];
+        let frame = table.decode(&bytes).unwrap().0;
+
+        // Even when the process output is not a terminal (so the `colored`
+        // crate would suppress colors), `display(true)` must honor the
+        // caller's request for colored output.
+        assert!(frame
+            .display(true)
+            .to_string()
+            .contains("\u{1b}[32mINFO\u{1b}[0m"));
+        assert!(!frame.display(false).to_string().contains('\u{1b}'));
+    }
+
+    #[test]
     fn decode() {
         let entries = vec![
             TableEntry::new_without_symbol(Tag::Info, "Hello, world!".to_owned()),
