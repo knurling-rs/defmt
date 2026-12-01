@@ -62,7 +62,7 @@ ERROR error
 
 A different logging level filter can be applied to different modules using *logging directives*.
 A logging directive has the syntax `krate::module::path=level`.
-`DEFMT_LOG` can contain a list of comma separated logging directives.
+`DEFMT_LOG` can contain a list of logging directives separated by commas or newlines. Whitespace around directives is ignored.
 
 ``` rust
 # extern crate defmt;
