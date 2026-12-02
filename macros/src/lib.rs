@@ -91,6 +91,11 @@ pub fn dbg(args: TokenStream) -> TokenStream {
 }
 
 #[proc_macro]
+pub fn file(args: TokenStream) -> TokenStream {
+    function_like::file::expand(args)
+}
+
+#[proc_macro]
 pub fn intern(args: TokenStream) -> TokenStream {
     function_like::intern::expand(args)
 }

@@ -229,6 +229,26 @@ pub use defmt_macros::unwrap as expect;
 /// This attribute cannot be used together with the `export_name` or `no_mangle` attributes
 pub use defmt_macros::panic_handler;
 
+/// Creates an interned string ([`Str`]) containing the path of the source file in which this
+/// macro is invoked, analogous to [`core::file!`].
+///
+/// Unlike `core::file!()`, the path is interned: it is stored once in the `.defmt` section and
+/// referred to by a small string index, so it can be logged with `{=istr}` without transmitting
+/// the whole path over the wire.
+///
+/// This macro requires rustc 1.88 or newer; on older compilers it fails to compile with an
+/// error.
+///
+/// # Example
+///
+/// ```ignore
+/// let file: defmt::Str = defmt::file!();
+/// defmt::error!("parse failed in {=istr}", file);
+/// ```
+///
+/// [`Str`]: struct.Str.html
+pub use defmt_macros::file;
+
 /// Creates an interned string ([`Str`]) from a string literal.
 ///
 /// This must be called on a string literal, and will allocate the literal in the object file. At

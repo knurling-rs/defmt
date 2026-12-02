@@ -14,5 +14,13 @@ fn ui() {
 
         t.pass("tests/basic_usage.rs");
         t.pass("tests/derive-bounds.rs");
+
+        // `defmt::file!()` needs `proc_macro::Span::file`, stable since rustc 1.88
+        if rustc_version::version_meta()
+            .map(|meta| meta.semver.minor >= 88)
+            .unwrap_or(false)
+        {
+            t.pass("tests/ui-pass/file.rs");
+        }
     }
 }
