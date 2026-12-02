@@ -35,9 +35,9 @@ where
     #[inline]
     fn _format_data(&self) {
         match self {
-            None => export::u8(&0),
+            None => export::u8(0),
             Some(x) => {
-                export::u8(&1);
+                export::u8(1);
                 export::istr(&T::_format_tag());
                 x._format_data()
             }
@@ -61,12 +61,12 @@ where
     fn _format_data(&self) {
         match self {
             Err(e) => {
-                export::u8(&0);
+                export::u8(0);
                 export::istr(&E::_format_tag());
                 e._format_data()
             }
             Ok(x) => {
-                export::u8(&1);
+                export::u8(1);
                 export::istr(&T::_format_tag());
                 x._format_data()
             }

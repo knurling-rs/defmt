@@ -61,7 +61,17 @@ pub(crate) fn codegen(
             field_ty.map(|_| parse_quote!(#defmt_path::Format))
         } else {
             let method = format_ident!("{}", ty);
-            stmts.push(quote!(#defmt_path::export::#method(#ident)));
+            // Integer export functions take their argument by value; the
+            // field binding is a reference, so dereference it (integers are `Copy`).
+            if is_native_int(&ty) {
+                // The field binding is a reference (matched on `&self`), plus one
+                // reference per `&` layer in the declared field type. Dereference
+                // down to the value (integers are `Copy`).
+                let derefs = (0..=reference_depth(&field.ty)).map(|_| quote!(*));
+                stmts.push(quote!(#defmt_path::export::#method(#(#derefs)*#ident)));
+            } else {
+                stmts.push(quote!(#defmt_path::export::#method(#ident)));
+            }
             field_ty.map(|_| parse_quote!(#defmt_path::Format))
         };
         if let Some(bound) = bound {
@@ -151,6 +161,30 @@ fn get_defmt_format_option(field: &Field) -> syn::Result<Option<FormatOption>> {
 ///
 /// Note: This is technically incorrect, since builtin types can be shadowed. However the efficiency
 /// gains are too big to pass up, so we expect user code to not do that.
+fn reference_depth(ty: &Type) -> usize {
+    match ty {
+        Type::Reference(ty_ref) => 1 + reference_depth(&ty_ref.elem),
+        _ => 0,
+    }
+}
+
+fn is_native_int(ty_name: &str) -> bool {
+    matches!(
+        ty_name,
+        "u8" | "u16"
+            | "u32"
+            | "u64"
+            | "u128"
+            | "usize"
+            | "i8"
+            | "i16"
+            | "i32"
+            | "i64"
+            | "i128"
+            | "isize"
+    )
+}
+
 fn as_native_type(ty: &Type) -> Option<String> {
     match ty {
         Type::Path(path) => {

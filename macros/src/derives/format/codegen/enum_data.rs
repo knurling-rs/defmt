@@ -66,7 +66,7 @@ pub(crate) fn encode(
     let format_tag = construct::interned_string(&format_string, "derived", false, None, defmt_path);
     let mut stmts = vec![];
     if let Some(method) = discriminant_encoder.method() {
-        stmts.push(quote!(#defmt_path::export::#method(&match self {
+        stmts.push(quote!(#defmt_path::export::#method(match self {
             #(#discriminant_arms)*
         });));
     }

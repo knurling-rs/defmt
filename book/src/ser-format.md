@@ -15,7 +15,7 @@ impl Format for u8 {
     fn format(&self, fmt: defmt::Formatter) {
         let t = internp!("{=u8}");
         defmt::export::istr(&t);
-        defmt::export::u8(self)
+        defmt::export::u8(*self)
         // on the wire: [1, 42]
         //  string index ^  ^^ `self`
     }

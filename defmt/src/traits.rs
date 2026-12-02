@@ -55,7 +55,7 @@ pub trait Format {
     #[doc(hidden)]
     fn _format_data(&self) {
         self.format(export::make_formatter());
-        export::u16(&0); // terminator
+        export::u16(0); // terminator
     }
 }
 
