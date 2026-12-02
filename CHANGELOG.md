@@ -62,6 +62,8 @@ We have several packages which live in this repository. Changes are tracked sepa
 
 ### [defmt-next]
 
+* [#1142](https://github.com/knurling-rs/defmt/pull/1142) Add `DEFMT_LINKER_SCRIPT_PATH` env var to place `defmt.x` at a known location for specialized linking procedures
+
 * [#1109](https://github.com/knurling-rs/defmt/pull/1109) Optimize enum encoding to reduce code size
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
 

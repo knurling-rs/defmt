@@ -9,10 +9,21 @@ fn main() -> Result<(), Box<dyn Error>> {
         linker_script = avoid_default_panic(linker_script);
     }
 
-    // Put the linker script somewhere the linker can find it
+    // Put the linker script somewhere the linker can find it.
+    //
+    // When `DEFMT_LINKER_SCRIPT_PATH` is set, place the linker script there instead of
+    // `OUT_DIR`. This supports specialized linking procedures (e.g. building a staticlib
+    // that is linked outside of Cargo) where the final linker does not see Cargo's linker
+    // search paths and needs the script at a known location.
     let out = &PathBuf::from(env::var("OUT_DIR")?);
-    fs::write(out.join("defmt.x"), linker_script)?;
-    println!("cargo:rustc-link-search={}", out.display());
+    let script_dir = match env::var_os("DEFMT_LINKER_SCRIPT_PATH") {
+        Some(path) => PathBuf::from(path),
+        None => out.clone(),
+    };
+    fs::create_dir_all(&script_dir)?;
+    fs::write(script_dir.join("defmt.x"), linker_script)?;
+    println!("cargo:rustc-link-search={}", script_dir.display());
+    println!("cargo:rerun-if-env-changed=DEFMT_LINKER_SCRIPT_PATH");
     let target = env::var("TARGET")?;
 
     // `"atomic-cas": false` in `--print target-spec-json`
