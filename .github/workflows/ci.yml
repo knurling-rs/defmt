@@ -31,7 +31,7 @@ jobs:
           toolchain: ${{ matrix.toolchain }}
       - name: Install C libraries for tooling on ubuntu
         if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get update && sudo apt-get install libudev-dev libusb-1.0-0-dev
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends libudev-dev libusb-1.0-0-dev
       - name: Check that all crates that can be compiled for the host build, check that defmt compiles with different features, run all unit tests on the host
         run: cargo xtask -d test-host ${{ matrix.toolchain == 'stable' && '--skip-ui-tests' || '' }}
 
@@ -155,7 +155,7 @@ jobs:
       - name: Install QEMU_TARGET
         run: rustup target add ${{ env.QEMU_TARGET }}
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install qemu-system-arm
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends qemu-system-arm
       - name: Run QEMU snapshot tests
         run: cargo xtask test-snapshot
 
@@ -177,7 +177,7 @@ jobs:
       - name: Install QEMU_TARGET
         run: rustup target add ${{ env.QEMU_TARGET }}
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install qemu-system-arm
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends qemu-system-arm
       - name: Run backward compatibility test
         run: cargo xtask test-backcompat
 
