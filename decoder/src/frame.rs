@@ -5,7 +5,6 @@ use std::{
 };
 
 use crate::{Arg, BitflagsKey, Table};
-use colored::Colorize;
 use defmt_parser::{DisplayHint, Fragment, Level, ParserMode, TimePrecision, Type};
 use time::{macros::format_description, OffsetDateTime};
 
@@ -609,13 +608,18 @@ impl fmt::Display for DisplayFrame<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let level = if let Some(level) = self.frame.level {
             let level = if self.colored {
+                // Emit ANSI escape codes directly instead of going through the `colored`
+                // crate: `colored` suppresses colors when the process output is not a
+                // terminal, but a caller that passes `colored: true` has already decided
+                // that it wants colored output.
                 match level {
-                    Level::Trace => "TRACE".dimmed().to_string(),
-                    Level::Debug => "DEBUG".normal().to_string(),
-                    Level::Info => "INFO".green().to_string(),
-                    Level::Warn => "WARN".yellow().to_string(),
-                    Level::Error => "ERROR".red().to_string(),
+                    Level::Trace => "\u{1b}[2mTRACE\u{1b}[0m",
+                    Level::Debug => "DEBUG",
+                    Level::Info => "\u{1b}[32mINFO\u{1b}[0m",
+                    Level::Warn => "\u{1b}[33mWARN\u{1b}[0m",
+                    Level::Error => "\u{1b}[31mERROR\u{1b}[0m",
                 }
+                .to_string()
             } else {
                 match level {
                     Level::Trace => "TRACE".to_string(),

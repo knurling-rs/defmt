@@ -661,6 +661,7 @@ Initial release
 
 ### [defmt-decoder-next]
 
+* [#1133](https://github.com/knurling-rs/defmt/pull/1133) `Frame::display(true)` now always emits ANSI color codes. Previously the `colored` crate suppressed them when the process output was not a terminal, even though the caller had explicitly asked for colored output.
 * [#1120](https://github.com/knurling-rs/defmt/pull/1120) Don't preallocate a format slice from its wire length
 * [#1066](https://github.com/knurling-rs/defmt/pull/1066) Add support for biased, wrapped index decoding
 
