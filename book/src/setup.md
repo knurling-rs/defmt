@@ -37,6 +37,8 @@ rustflags = [
 > Note :
 > If you intend on linking your project as a **static library** the linkerscript contents should be applied to the final binary.
 > Adding the `-C link-arg=` option to static libraries has no effect because they are only archived, not linked.
+>
+> For these specialized linking procedures, where the final link happens outside of Cargo and does not see Cargo's linker search paths, set the `DEFMT_LINKER_SCRIPT_PATH` environment variable when building. `defmt`'s build script then places `defmt.x` at that path instead of a Cargo-internal directory, so you can pass it to the final link yourself.
 
 ### `#[global_logger]`
 
