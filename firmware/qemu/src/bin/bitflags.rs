@@ -38,6 +38,14 @@ const fn compute_flag_value(x: u128) -> u128 {
 
 #[entry]
 fn main() -> ! {
+    extern "C" {
+        static __DEFMT_MARKER_END: u8;
+    }
+    // Decoder-only metadata must not consume wire-format indices.
+    #[allow(unused_unsafe)] // Required before Rust 1.82.
+    let end = unsafe { core::ptr::addr_of!(__DEFMT_MARKER_END) as usize };
+    defmt::assert!(end <= defmt::runtime_anchor());
+
     defmt::info!("Flags::empty(): {}", Flags::empty());
     defmt::info!(
         "Flags::empty(): {} (fmt::Debug)",
