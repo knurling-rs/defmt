@@ -138,3 +138,16 @@ let x = S { x: 42, y: 42 };
 defmt::info!("{}", x);   // -> INFO S { x: 42, y: 2a }
 defmt::info!("{:b}", x); // -> INFO S { x: 101010, y: 2a }
 ```
+
+The `:?` hint that `#[derive(Format)]` puts on every field only affects strings, which it quotes.
+An outer `:x`, `:b` or `:o` hint still reaches integers and bytes marked `:?`, an outer `:a` still reaches bytes marked `:?`, and strings stay quoted.
+
+``` rust
+# extern crate defmt;
+#[derive(defmt::Format)]
+struct S { name: &'static str, n: u8 }
+
+let x = S { name: "hi", n: 42 };
+defmt::info!("{}", x);    // -> INFO S { name: "hi", n: 42 }
+defmt::info!("{:#x}", x); // -> INFO S { name: "hi", n: 0x2a }
+```
