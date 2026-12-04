@@ -66,9 +66,9 @@ pub(crate) fn expand(input: TokenStream) -> TokenStream {
     quote!(
         #[automatically_derived]
         impl #impl_generics #defmt_path::Format for #ident #type_generics #where_clause {
-            fn format(&self, f: #defmt_path::Formatter) {
-                use #defmt_path as defmt;
-                #defmt_path::unreachable!()
+            fn format(&self, _f: #defmt_path::Formatter) {
+                #defmt_path::export::istr(&Self::_format_tag());
+                self._format_data();
             }
 
             fn _format_tag() -> #defmt_path::Str {
