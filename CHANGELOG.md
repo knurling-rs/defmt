@@ -1071,6 +1071,8 @@ Initial release
 
 ### [qemu-run-next]
 
+* [#1035](https://github.com/knurling-rs/defmt/pull/1035) Specifying the `--verbose` / `-v` option now also prints the actual QEMU command being run.
+
 ### [qemu-run-v0.3.1] (2026-10-15)
 
 * [#1073](https://github.com/knurling-rs/defmt/pull/1073) Gather symbols from unmerged `.defmt.*` sections
