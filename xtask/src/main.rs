@@ -11,7 +11,7 @@ use utils::rustc_is_msrv;
 
 use crate::{
     snapshot::{test_snapshot, Snapshot},
-    utils::{run_capturing_stdout, run_command},
+    utils::{build_library_dirs, run_capturing_stdout, run_command},
 };
 
 static ALL_ERRORS: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -211,18 +211,21 @@ fn test_cross(deny_warnings: bool) {
         "cross",
     );
 
-    for feature in ["drop-on-contention", "drop-on-contention,disable-blocking-mode"] {
-        do_test(
-            || {
-                run_command(
-                    "cargo",
-                    &["check", "--target", "thumbv7m-none-eabi", "--features", feature],
-                    Some("firmware/defmt-rtt"),
-                    &env,
-                )
-            },
-            "cross",
-        );
+    // thumbv6m has no compare-and-swap and takes a different code path
+    for target in ["thumbv6m-none-eabi", "thumbv7m-none-eabi"] {
+        for feature in ["drop-on-contention", "drop-on-contention,disable-blocking-mode"] {
+            do_test(
+                || {
+                    run_command(
+                        "cargo",
+                        &["check", "--target", target, "--features", feature],
+                        Some("firmware/defmt-rtt"),
+                        &env,
+                    )
+                },
+                "cross",
+            );
+        }
     }
 
     for feature in ["print-defmt", "print-rtt"] {
@@ -269,29 +272,31 @@ fn test_lint_cross(deny_warnings: bool) {
         "cross",
     );
 
-    for feature in ["drop-on-contention", "drop-on-contention,disable-blocking-mode"] {
-        do_test(
-            || {
-                run_command(
-                    "cargo",
-                    &[
-                        "clippy",
-                        "--target",
-                        "thumbv7m-none-eabi",
-                        "--features",
-                        feature,
-                        "--",
-                        "-D",
-                        "warnings",
-                        "-A",
-                        "unknown-lints",
-                    ],
-                    Some("firmware/defmt-rtt"),
-                    &env,
-                )
-            },
-            "cross",
-        );
+    for target in ["thumbv6m-none-eabi", "thumbv7m-none-eabi"] {
+        for feature in ["drop-on-contention", "drop-on-contention,disable-blocking-mode"] {
+            do_test(
+                || {
+                    run_command(
+                        "cargo",
+                        &[
+                            "clippy",
+                            "--target",
+                            target,
+                            "--features",
+                            feature,
+                            "--",
+                            "-D",
+                            "warnings",
+                            "-A",
+                            "unknown-lints",
+                        ],
+                        Some("firmware/defmt-rtt"),
+                        &env,
+                    )
+                },
+                "cross",
+            );
+        }
     }
 }
 
@@ -302,10 +307,8 @@ fn test_book() {
 
     do_test(
         || {
-            run_command(
-                "cargo",
+            let mut library_dirs = build_library_dirs(
                 &[
-                    "build",
                     "-p",
                     "defmt",
                     "-p",
@@ -314,32 +317,16 @@ fn test_book() {
                     "unstable-test",
                 ],
                 None,
-                &[],
-            )
-        },
-        "book",
-    );
+            )?;
+            library_dirs.extend(build_library_dirs(&["-p", "cortex-m"], Some("firmware"))?);
 
-    do_test(
-        || run_command("cargo", &["build", "-p", "cortex-m"], Some("firmware"), &[]),
-        "book",
-    );
-
-    do_test(
-        || {
+            let mut args = vec!["test"];
+            for dir in &library_dirs {
+                args.extend(["-L", dir.as_str()]);
+            }
             run_command(
                 "mdbook",
-                &[
-                    "test",
-                    "-L",
-                    "../target/debug",
-                    "-L",
-                    "../target/debug/deps",
-                    "-L",
-                    "../firmware/target/debug",
-                    "-L",
-                    "../firmware/target/debug/deps",
-                ],
+                &args,
                 Some("book"),
                 // logging macros need this but mdbook, not being Cargo, doesn't set the env var so
                 // we use a dummy value

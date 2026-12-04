@@ -3,18 +3,23 @@ use std::{
     ops::Range,
 };
 
-use crate::{Arg, DecodeError, FormatSliceElement, Table};
+use crate::{Arg, DecodeContext, DecodeError, FormatSliceElement, Table};
 use byteorder::{ReadBytesExt, LE};
 use defmt_parser::{get_max_bitfield_range, Fragment, Parameter, Type};
 
-pub(crate) struct Decoder<'t, 'b> {
+pub(crate) struct Decoder<'t, 'b, 'i> {
     table: &'t Table,
+    context: &'i DecodeContext,
     pub bytes: &'b [u8],
 }
 
-impl<'t, 'b> Decoder<'t, 'b> {
-    pub fn new(table: &'t Table, bytes: &'b [u8]) -> Self {
-        Self { table, bytes }
+impl<'t, 'b, 'i> Decoder<'t, 'b, 'i> {
+    pub fn new(table: &'t Table, bytes: &'b [u8], context: &'i DecodeContext) -> Self {
+        Self {
+            table,
+            context,
+            bytes,
+        }
     }
 
     /// Sort and deduplicate `params` so that they can be interpreted correctly during decoding
@@ -23,16 +28,22 @@ impl<'t, 'b> Decoder<'t, 'b> {
         merge_bitfields(params);
 
         // sort & dedup to ensure that format string args can be addressed by index too
-        params.sort_by(|a, b| a.index.cmp(&b.index));
+        params.sort_by_key(|a| a.index);
         params.dedup_by(|a, b| a.index == b.index);
+    }
+
+    fn read_address(&mut self) -> Result<usize, DecodeError> {
+        self.table
+            .resolve_address(self.context, self.bytes.read_u16::<LE>()?)
+            .ok_or(DecodeError::Malformed)
     }
 
     /// Gets a format string from `bytes` and `table`
     fn get_format(&mut self) -> Result<&'t str, DecodeError> {
-        let index = self.bytes.read_u16::<LE>()? as usize;
+        let address = self.read_address()?;
         let format = self
             .table
-            .get_without_level(index)
+            .get_without_level(address)
             .map_err(|_| DecodeError::Malformed)?;
 
         Ok(format)
@@ -75,7 +86,11 @@ impl<'t, 'b> Decoder<'t, 'b> {
         let format = self.get_format()?;
         let is_enum = format.contains('|');
 
-        let mut elements = Vec::with_capacity(num_elements);
+        // `num_elements` comes straight from the stream, so a corrupt frame can claim
+        // billions of elements; reserving for all of them up front aborts the process
+        // on allocation failure before any element is decoded. Most elements take at
+        // least one byte, so the remaining input bounds a useful reservation.
+        let mut elements = Vec::with_capacity(num_elements.min(self.bytes.len()));
         for _i in 0..num_elements {
             let format = if is_enum {
                 self.get_variant(format)?
@@ -182,11 +197,11 @@ impl<'t, 'b> Decoder<'t, 'b> {
                     args.push(Arg::Str(arg_str));
                 }
                 Type::IStr => {
-                    let str_index = self.bytes.read_u16::<LE>()? as usize;
+                    let address = self.read_address()?;
 
                     let string = self
                         .table
-                        .get_without_level(str_index)
+                        .get_without_level(address)
                         .map_err(|_| DecodeError::Malformed)?;
 
                     args.push(Arg::IStr(string));
@@ -236,14 +251,18 @@ impl<'t, 'b> Decoder<'t, 'b> {
                 Type::FormatSequence => {
                     let mut seq_args = Vec::new();
                     loop {
-                        let index = self.bytes.read_u16::<LE>()? as usize;
-                        if index == 0 {
+                        let wire_index = self.bytes.read_u16::<LE>()?;
+                        if wire_index == 0 {
                             break;
                         }
+                        let address = self
+                            .table
+                            .resolve_address(self.context, wire_index)
+                            .ok_or(DecodeError::Malformed)?;
 
                         let format = self
                             .table
-                            .get_without_level(index)
+                            .get_without_level(address)
                             .map_err(|_| DecodeError::Malformed)?;
 
                         let inner_args = self.decode_format(format)?;
@@ -270,7 +289,7 @@ fn merge_bitfields(params: &mut Vec<Parameter>) {
 
     let mut merged_bitfields = Vec::new();
 
-    let max_index: usize = *params.iter().map(|param| &param.index).max().unwrap();
+    let max_index: usize = params.iter().map(|param| param.index).max().unwrap();
 
     for index in 0..=max_index {
         let mut bitfields_with_index = params
@@ -294,22 +313,9 @@ fn merge_bitfields(params: &mut Vec<Parameter>) {
             });
 
             // remove old bitfields with this index
-            // TODO refactor when `drain_filter()` is stable
-            let mut i = 0;
-            while i != params.len() {
-                match &params[i].ty {
-                    Type::BitField(_) => {
-                        if params[i].index == index {
-                            params.remove(i);
-                        } else {
-                            i += 1; // we haven't removed a bitfield -> move i forward
-                        }
-                    }
-                    _ => {
-                        i += 1; // we haven't removed a bitfield -> move i forward
-                    }
-                }
-            }
+            let should_remove =
+                |param: &Parameter| matches!(param.ty, Type::BitField(_)) && param.index == index;
+            params.retain(|param| !should_remove(param));
         }
     }
 
