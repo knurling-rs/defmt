@@ -62,6 +62,7 @@ We have several packages which live in this repository. Changes are tracked sepa
 
 ### [defmt-next]
 
+* [#1143](https://github.com/knurling-rs/defmt/pull/1143) Add `defmt::file!()` macro, an interned version of `core::file!()` that returns a `defmt::Str` (requires rustc 1.88+)
 * [#1109](https://github.com/knurling-rs/defmt/pull/1109) Optimize enum encoding to reduce code size
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
 
@@ -470,6 +471,7 @@ Initial release
 
 ### [defmt-macros-next]
 
+* [#1143](https://github.com/knurling-rs/defmt/pull/1143) Add `defmt::file!()` macro, an interned version of `core::file!()` that returns a `defmt::Str` (requires rustc 1.88+)
 * [#1117](https://github.com/knurling-rs/defmt/pull/1117) Fix `#[derive(Format)]` enums with exactly 256 or 65536 variants encoding a wider discriminant than the decoder reads
 
 ### [defmt-macros-v1.2.0] (2026-10-15)

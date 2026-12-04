@@ -29,5 +29,20 @@ defmt::info!("{=istr}", interned);
 > defmt::info!("The quick brown fox jumps over the lazy dog");
 > ```
 
+## `defmt::file!()`
+
+The `defmt::file!()` macro returns an interned string containing the path of the source file it is invoked in, analogous to [`core::file!()`]:
+
+``` rust,ignore
+let file: defmt::Str = defmt::file!();
+defmt::error!("parse failed in {=istr}", file);
+```
+
+Unlike `core::file!()`, the path is interned, so logging it transmits only a small string index instead of the whole path.
+
+> [!NOTE]
+> `defmt::file!()` requires rustc 1.88 or newer.
+
+[`core::file!()`]: https://doc.rust-lang.org/core/macro.file.html
 [`defmt::Str`]: https://docs.rs/defmt/*/defmt/struct.Str.html
 [`intern!`]: https://docs.rs/defmt/*/defmt/macro.intern.html
