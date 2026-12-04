@@ -1,7 +1,6 @@
 use defmt_parser::Level;
 use proc_macro2::Span;
 use std::fmt;
-use syn::Ident;
 
 // None = "off" pseudo-level
 pub(crate) type LogLevelOrOff = Option<Level>;
@@ -68,7 +67,13 @@ impl ModulePath {
             panic!("DEFMT_LOG env var: module path cannot be an empty string")
         }
 
-        input.split("::").for_each(validate_identifier);
+        // NOTE segments are not required to be valid Rust identifiers: the name of a binary or
+        // example crate can start with a number (`00_hello.rs`) or be a keyword (`async.rs`),
+        // and `env_logger`'s filter syntax places no such restriction either. The segments are
+        // only ever string-compared against `module_path!()`.
+        if input.split("::").any(|segment| segment.is_empty()) {
+            panic!("DEFMT_LOG env var: module path `{input}` contains an empty segment")
+        }
 
         Self {
             segments: input
@@ -99,11 +104,6 @@ fn parse_log_level(input: &str) -> Result<LogLevelOrOff, ()> {
         "warn" => Level::Warn,
         _ => return Err(()),
     }))
-}
-
-fn validate_identifier(input: &str) {
-    syn::parse_str::<Ident>(input)
-        .unwrap_or_else(|_| panic!("`{input}` is not a valid identifier"));
 }
 
 #[cfg(test)]
@@ -165,12 +165,23 @@ mod tests {
     }
 
     #[rstest]
-    #[case::crate_name_is_invalid("some-crate::module")]
-    #[case::module_name_is_invalid("krate::some-module")]
-    #[case::with_level("krate::some-module=info")]
-    #[should_panic = "not a valid identifier"]
-    fn rejects_invalid_identifier(#[case] input: &str) {
+    // the name of a `bin` or `example` crate may start with a number or be a keyword
+    #[case::leading_numbers("00_Hello_world")]
+    #[case::keyword("async")]
+    // dashes never match `module_path!()`, but `env_logger` accepts them, so we do too
+    #[case::dash("some-crate::module")]
+    #[case::dash_in_module("krate::some-module")]
+    #[case::dash_with_level("krate::some-module=info")]
+    fn accepts_non_identifier_segments(#[case] input: &str) {
         defmt_log(input).collect::<syn::Result<Vec<_>>>().unwrap();
+    }
+
+    #[test]
+    #[should_panic = "contains an empty segment"]
+    fn rejects_empty_segment() {
+        defmt_log("krate::::module")
+            .collect::<syn::Result<Vec<_>>>()
+            .unwrap();
     }
 
     #[test]

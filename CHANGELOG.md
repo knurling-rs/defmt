@@ -62,6 +62,7 @@ We have several packages which live in this repository. Changes are tracked sepa
 
 ### [defmt-next]
 
+* [#1144](https://github.com/knurling-rs/defmt/pull/1144) Accept `DEFMT_LOG` module paths whose segments are not valid Rust identifiers, such as binary or example names starting with a number or named after a keyword. Resolves [#853](https://github.com/knurling-rs/defmt/issues/853)
 * [#1109](https://github.com/knurling-rs/defmt/pull/1109) Optimize enum encoding to reduce code size
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
 
@@ -470,6 +471,7 @@ Initial release
 
 ### [defmt-macros-next]
 
+* [#1144](https://github.com/knurling-rs/defmt/pull/1144) Accept `DEFMT_LOG` module paths whose segments are not valid Rust identifiers, such as binary or example names starting with a number or named after a keyword. Resolves [#853](https://github.com/knurling-rs/defmt/issues/853)
 * [#1117](https://github.com/knurling-rs/defmt/pull/1117) Fix `#[derive(Format)]` enums with exactly 256 or 65536 variants encoding a wider discriminant than the decoder reads
 
 ### [defmt-macros-v1.2.0] (2026-10-15)
