@@ -177,7 +177,7 @@ pub fn fmt<T: Format + ?Sized>(f: &T) {
 
 /// Implementation detail
 pub fn fmt_slice<T: Format>(values: &[T]) {
-    usize(&values.len());
+    usize(values.len());
     istr(&T::_format_tag());
     for value in values {
         value._format_data();
@@ -200,12 +200,12 @@ pub fn char(b: &char) {
 }
 
 pub fn str(s: &str) {
-    usize(&s.len());
+    usize(s.len());
     write(s.as_bytes());
 }
 
 pub fn slice(s: &[u8]) {
-    usize(&s.len());
+    usize(s.len());
     write(s);
 }
 
@@ -229,7 +229,7 @@ pub fn istr(s: &Str) {
 
 /// Implementation detail
 pub fn bool(b: &bool) {
-    u8(&(*b as u8));
+    u8(*b as u8);
 }
 
 /// Implementation detail

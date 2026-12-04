@@ -64,19 +64,19 @@ impl Codegen {
 
 fn encode_arg(ty: &Type, params: &[Parameter], arg_index: usize, arg: &Ident2) -> TokenStream2 {
     match ty {
-        Type::I8 => quote!(defmt::export::i8(#arg)),
-        Type::I16 => quote!(defmt::export::i16(#arg)),
-        Type::I32 => quote!(defmt::export::i32(#arg)),
-        Type::I64 => quote!(defmt::export::i64(#arg)),
-        Type::I128 => quote!(defmt::export::i128(#arg)),
-        Type::Isize => quote!(defmt::export::isize(#arg)),
+        Type::I8 => quote!(defmt::export::i8(*#arg)),
+        Type::I16 => quote!(defmt::export::i16(*#arg)),
+        Type::I32 => quote!(defmt::export::i32(*#arg)),
+        Type::I64 => quote!(defmt::export::i64(*#arg)),
+        Type::I128 => quote!(defmt::export::i128(*#arg)),
+        Type::Isize => quote!(defmt::export::isize(*#arg)),
 
-        Type::U8 => quote!(defmt::export::u8(#arg)),
-        Type::U16 => quote!(defmt::export::u16(#arg)),
-        Type::U32 => quote!(defmt::export::u32(#arg)),
-        Type::U64 => quote!(defmt::export::u64(#arg)),
-        Type::U128 => quote!(defmt::export::u128(#arg)),
-        Type::Usize => quote!(defmt::export::usize(#arg)),
+        Type::U8 => quote!(defmt::export::u8(*#arg)),
+        Type::U16 => quote!(defmt::export::u16(*#arg)),
+        Type::U32 => quote!(defmt::export::u32(*#arg)),
+        Type::U64 => quote!(defmt::export::u64(*#arg)),
+        Type::U128 => quote!(defmt::export::u128(*#arg)),
+        Type::Usize => quote!(defmt::export::usize(*#arg)),
 
         Type::F32 => quote!(defmt::export::f32(#arg)),
         Type::F64 => quote!(defmt::export::f64(#arg)),
@@ -122,19 +122,19 @@ fn encode_arg(ty: &Type, params: &[Parameter], arg_index: usize, arg: &Ident2) -
             // TODO: create helper for shifting because readability
             match truncated_sz {
                 1 => {
-                    quote!(defmt::export::u8(&defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
+                    quote!(defmt::export::u8(defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
                 }
                 2 => {
-                    quote!(defmt::export::u16(&defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
+                    quote!(defmt::export::u16(defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
                 }
                 3..=4 => {
-                    quote!(defmt::export::u32(&defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
+                    quote!(defmt::export::u32(defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
                 }
                 5..=8 => {
-                    quote!(defmt::export::u64(&defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
+                    quote!(defmt::export::u64(defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
                 }
                 9..=16 => {
-                    quote!(defmt::export::u128(&defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
+                    quote!(defmt::export::u128(defmt::export::truncate((*#arg) >> (#lowest_byte * 8))))
                 }
                 _ => unreachable!(),
             }

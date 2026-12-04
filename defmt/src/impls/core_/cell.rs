@@ -23,9 +23,9 @@ where
     #[inline]
     fn _format_data(&self) {
         match self.try_borrow() {
-            Err(_) => export::u8(&0),
+            Err(_) => export::u8(0),
             Ok(x) => {
-                export::u8(&1);
+                export::u8(1);
                 export::istr(&T::_format_tag());
                 x._format_data()
             }

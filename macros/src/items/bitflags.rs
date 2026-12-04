@@ -57,7 +57,7 @@ pub(crate) fn expand(input: TokenStream) -> TokenStream {
 
             fn _format_data(&self) {
                 // There's a method available for every supported bitflags type.
-                defmt::export::#ty(&self.bits());
+                defmt::export::#ty(self.bits());
             }
         }
 
