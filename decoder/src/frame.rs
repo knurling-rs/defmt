@@ -145,11 +145,17 @@ impl<'t> Frame<'t> {
         self.index
     }
 
-    fn format_args(&self, format: &str, args: &[Arg], parent_hint: Option<&DisplayHint>) -> String {
+    fn format_args(
+        &self,
+        format: &str,
+        args: &[Arg],
+        parent_hint: Option<&DisplayHint>,
+        debug: bool,
+    ) -> String {
         let params = defmt_parser::parse(format, ParserMode::ForwardsCompatible).unwrap();
         let mut buf = String::new();
         for param in params {
-            self.format_fragment(param, &mut buf, args, parent_hint)
+            self.format_fragment(param, &mut buf, args, parent_hint, debug)
                 .unwrap(); // cannot fail, we only write to a `String`
         }
         buf
@@ -161,13 +167,23 @@ impl<'t> Frame<'t> {
         buf: &mut String,
         args: &[Arg],
         parent_hint: Option<&DisplayHint>,
+        debug: bool,
     ) -> Result<(), fmt::Error> {
         match param {
             Fragment::Literal(lit) => {
                 buf.push_str(&lit);
             }
             Fragment::Parameter(param) => {
-                let hint = param.hint.as_ref().or(parent_hint);
+                // `:?` is the default hint that derived impls put on every field. It must
+                // not hide a more specific hint given by the caller, e.g. `{:x}` on a struct.
+                // It still applies to strings (quoting), which `debug` tracks.
+                let hint = match (&param.hint, parent_hint) {
+                    (Some(DisplayHint::Debug), Some(parent)) => Some(parent),
+                    (hint, parent) => hint.as_ref().or(parent),
+                };
+                let is_debug = param.hint == Some(DisplayHint::Debug);
+                let quote = is_debug || (param.hint.is_none() && debug);
+                let debug = debug || is_debug;
 
                 match &args[param.index] {
                     Arg::Bool(x) => write!(buf, "{x}")?,
@@ -197,25 +213,27 @@ impl<'t> Frame<'t> {
                                 Some(DisplayHint::ISO8601(precision)) => {
                                     self.format_iso8601(*x as u64, precision, buf)?
                                 }
-                                Some(DisplayHint::Debug) => {
-                                    self.format_u128(*x, parent_hint, buf)?
-                                }
                                 _ => self.format_u128(*x, hint, buf)?,
                             },
                         }
                     }
                     Arg::Ixx(x) => self.format_i128(*x, param.ty, hint, buf)?,
-                    Arg::Str(x) | Arg::Preformatted(x) => self.format_str(x, hint, buf)?,
-                    Arg::IStr(x) => self.format_str(x, hint, buf)?,
+                    Arg::Str(x) | Arg::Preformatted(x) => self.format_str(x, quote, buf)?,
+                    Arg::IStr(x) => self.format_str(x, quote, buf)?,
                     Arg::Format { format, args } => match parent_hint {
                         Some(DisplayHint::Ascii) => {
-                            buf.push_str(&self.format_args(format, args, parent_hint));
+                            buf.push_str(&self.format_args(format, args, parent_hint, debug));
                         }
-                        _ => buf.push_str(&self.format_args(format, args, hint)),
+                        _ => buf.push_str(&self.format_args(format, args, hint, debug)),
                     },
                     Arg::FormatSequence { args } => {
                         for arg in args {
-                            buf.push_str(&self.format_args("{=?}", std::slice::from_ref(arg), hint))
+                            buf.push_str(&self.format_args(
+                                "{=?}",
+                                std::slice::from_ref(arg),
+                                hint,
+                                debug,
+                            ))
                         }
                     }
                     Arg::FormatSlice { elements } => {
@@ -247,6 +265,7 @@ impl<'t> Frame<'t> {
                                         element.format,
                                         &element.args,
                                         hint,
+                                        debug,
                                     ))?;
                                 }
                                 buf.write_str("]")?;
@@ -461,13 +480,8 @@ impl<'t> Frame<'t> {
         Ok(())
     }
 
-    fn format_str(
-        &self,
-        s: &str,
-        hint: Option<&DisplayHint>,
-        buf: &mut String,
-    ) -> Result<(), fmt::Error> {
-        if hint == Some(&DisplayHint::Debug) {
+    fn format_str(&self, s: &str, quote: bool, buf: &mut String) -> Result<(), fmt::Error> {
+        if quote {
             write!(buf, "{s:?}")?;
         } else {
             buf.push_str(s);
@@ -560,6 +574,7 @@ impl fmt::Display for DisplayTimestamp<'_> {
             self.frame.timestamp_format.unwrap(),
             &self.frame.timestamp_args,
             None,
+            false,
         );
         f.write_str(&args)
     }
@@ -573,7 +588,7 @@ impl fmt::Display for DisplayMessage<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let args = self
             .frame
-            .format_args(self.frame.format, &self.frame.args, None);
+            .format_args(self.frame.format, &self.frame.args, None, false);
         f.write_str(&args)
     }
 }
@@ -592,7 +607,7 @@ impl Iterator for DisplayFragments<'_> {
     fn next(&mut self) -> Option<Self::Item> {
         let mut buf = String::new();
         self.frame
-            .format_fragment(self.iter.next()?, &mut buf, &self.frame.args, None)
+            .format_fragment(self.iter.next()?, &mut buf, &self.frame.args, None, false)
             .ok()?;
         Some(buf)
     }
@@ -637,14 +652,14 @@ impl fmt::Display for DisplayFrame<'_> {
                 format!(
                     "{} ",
                     self.frame
-                        .format_args(fmt, &self.frame.timestamp_args, None,),
+                        .format_args(fmt, &self.frame.timestamp_args, None, false),
                 )
             })
             .unwrap_or_default();
 
         let args = self
             .frame
-            .format_args(self.frame.format, &self.frame.args, None);
+            .format_args(self.frame.format, &self.frame.args, None, false);
 
         write!(f, "{timestamp}{level}{args}")
     }
