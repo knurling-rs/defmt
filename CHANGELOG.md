@@ -32,7 +32,8 @@ We have several packages which live in this repository. Changes are tracked sepa
 
 > A highly efficient logging framework that targets resource-constrained devices, like microcontrollers
 
-[defmt-next]: https://github.com/knurling-rs/defmt/compare/defmt-v1.2.0...main
+[defmt-next]: https://github.com/knurling-rs/defmt/compare/defmt-v1.3.0...main
+[defmt-v1.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-v1.3.0
 [defmt-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-v1.2.0
 [defmt-v1.1.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-v1.1.1
 [defmt-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-v1.1.0
@@ -61,6 +62,8 @@ We have several packages which live in this repository. Changes are tracked sepa
 [defmt-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-v0.1.0
 
 ### [defmt-next]
+
+### [defmt-v1.3.0] (2026-12-07)
 
 * [#1109](https://github.com/knurling-rs/defmt/pull/1109) Optimize enum encoding to reduce code size
 * [#1110](https://github.com/knurling-rs/defmt/pull/1110) Release and panic with a single call in panicking macros to save space.
@@ -443,7 +446,8 @@ Initial release
 
 > Macros for [defmt](#defmt)
 
-[defmt-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-macros-v1.2.0...main
+[defmt-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-macros-v1.2.1...main
+[defmt-macros-v1.2.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.2.1
 [defmt-macros-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.2.0
 [defmt-macros-v1.1.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.1.1
 [defmt-macros-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.1.0
@@ -469,6 +473,8 @@ Initial release
 [defmt-macros-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v0.1.0
 
 ### [defmt-macros-next]
+
+### [defmt-macros-v1.2.1] (2026-12-07)
 
 * [#1117](https://github.com/knurling-rs/defmt/pull/1117) Fix `#[derive(Format)]` enums with exactly 256 or 65536 variants encoding a wider discriminant than the decoder reads
 
@@ -545,7 +551,8 @@ Initial release
 
 > A tool that decodes defmt logs and prints them to the console
 
-[defmt-print-next]: https://github.com/knurling-rs/defmt/compare/defmt-print-v1.2.0...main
+[defmt-print-next]: https://github.com/knurling-rs/defmt/compare/defmt-print-v1.2.1...main
+[defmt-print-v1.2.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.2.1
 [defmt-print-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.2.0
 [defmt-print-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.1.0
 [defmt-print-v1.0.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.0.0
@@ -567,6 +574,8 @@ Initial release
 [defmt-print-v0.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v0.2.0
 
 ### [defmt-print-next]
+
+### [defmt-print-v1.2.1] (2026-12-07)
 
 ### [defmt-print-v1.2.0] (2026-10-15)
 
@@ -635,7 +644,8 @@ Initial release
 
 > Decodes defmt log frames
 
-[defmt-decoder-next]: https://github.com/knurling-rs/defmt/compare/defmt-decoder-v1.2.0...main
+[defmt-decoder-next]: https://github.com/knurling-rs/defmt/compare/defmt-decoder-v1.3.0...main
+[defmt-decoder-v1.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-decoder-v1.3.0
 [defmt-decoder-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-decoder-v1.2.0
 [defmt-decoder-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-decoder-v1.1.0
 [defmt-decoder-v1.0.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-decoder-v1.0.0
@@ -660,6 +670,8 @@ Initial release
 [defmt-decoder-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-decoder-v0.1.0
 
 ### [defmt-decoder-next]
+
+### [defmt-decoder-v1.3.0] (2026-12-07)
 
 * [#1120](https://github.com/knurling-rs/defmt/pull/1120) Don't preallocate a format slice from its wire length
 * [#1066](https://github.com/knurling-rs/defmt/pull/1066) Add support for biased, wrapped index decoding
@@ -794,7 +806,8 @@ Initial release
 
 > Transmit defmt log messages over the RTT (Real-Time Transfer) protocol
 
-[defmt-rtt-next]: https://github.com/knurling-rs/defmt/compare/defmt-rtt-v1.3.1...main
+[defmt-rtt-next]: https://github.com/knurling-rs/defmt/compare/defmt-rtt-v1.3.2...main
+[defmt-rtt-v1.3.2]: https://github.com/knurling-rs/defmt/releases/tag/defmt-rtt-v1.3.2
 [defmt-rtt-v1.3.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-rtt-v1.3.1
 [defmt-rtt-v1.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-rtt-v1.3.0
 [defmt-rtt-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-rtt-v1.2.0
@@ -810,6 +823,8 @@ Initial release
 [defmt-rtt-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-rtt-v0.1.0
 
 ### [defmt-rtt-next]
+
+### [defmt-rtt-v1.3.2] (2026-12-07)
 
 * [#1114](https://github.com/knurling-rs/defmt/pull/1114) Support `drop-on-contention` on targets without compare-and-swap, such as ARMv6-M
 
@@ -957,7 +972,8 @@ Initial release
 
 > A test harness for embedded devices
 
-[defmt-test-next]:  https://github.com/knurling-rs/defmt/compare/defmt-test-v0.5.1...main
+[defmt-test-next]:  https://github.com/knurling-rs/defmt/compare/defmt-test-v0.5.2...main
+[defmt-test-v0.5.2]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.5.2
 [defmt-test-v0.5.1]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.5.1
 [defmt-test-v0.5.0]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.5.0
 [defmt-test-v0.4.0]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.4.0
@@ -972,6 +988,8 @@ Initial release
 [defmt-test-v0.1.0]:  https://github.com/knurling-rs/defmt/releases/tag/defmt-test-v0.1.0
 
 ### [defmt-test-next]
+
+### [defmt-test-v0.5.2] (2026-12-07)
 
 ### [defmt-test-v0.5.1] (2026-10-15)
 
@@ -1010,7 +1028,8 @@ Initial release
 
 > Macros for defmt-test
 
-[defmt-test-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-test-macros-v0.3.4...main
+[defmt-test-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-test-macros-v0.3.5...main
+[defmt-test-macros-v0.3.5]: https://github.com/knurling-rs/defmt/releases/tag/defmt-test-macros-v0.3.5
 [defmt-test-macros-v0.3.4]: https://github.com/knurling-rs/defmt/releases/tag/defmt-test-macros-v0.3.4
 [defmt-test-macros-v0.3.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-test-macros-v0.3.1
 [defmt-test-macros-v0.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-test-macros-v0.3.0
@@ -1020,6 +1039,8 @@ Initial release
 [defmt-test-macros-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-test-macros-v0.1.0
 
 ### [defmt-test-macros-next]
+
+### [defmt-test-macros-v0.3.5] (2026-12-07)
 
 * [#1124](https://github.com/knurling-rs/defmt/pull/1124) Don't run `#[ignore]`d tests
 
@@ -1064,12 +1085,15 @@ Initial release
 
 > Runs [`qemu-system-arm`] but decodes [`defmt`] data sent to semihosting
 
-[qemu-run-next]: https://github.com/knurling-rs/defmt/compare/qemu-run-v0.3.1...main
+[qemu-run-next]: https://github.com/knurling-rs/defmt/compare/qemu-run-v0.3.2...main
+[qemu-run-v0.3.2]: https://github.com/knurling-rs/defmt/releases/tag/qemu-run-v0.3.2
 [qemu-run-v0.3.1]: https://github.com/knurling-rs/defmt/releases/tag/qemu-run-v0.3.1
 [qemu-run-v0.3.0]: https://github.com/knurling-rs/defmt/releases/tag/qemu-run-v0.3.0
 [qemu-run-v0.1.0]: https://github.com/knurling-rs/defmt/releases/tag/qemu-run-v0.1.0
 
 ### [qemu-run-next]
+
+### [qemu-run-v0.3.2] (2026-12-07)
 
 * [#1035](https://github.com/knurling-rs/defmt/pull/1035) Specifying the `--verbose` / `-v` option now also prints the actual QEMU command being run.
 
