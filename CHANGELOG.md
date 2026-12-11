@@ -446,8 +446,8 @@ Initial release
 
 > Macros for [defmt](#defmt)
 
-[defmt-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-macros-v1.2.1...main
-[defmt-macros-v1.2.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.2.1
+[defmt-macros-next]: https://github.com/knurling-rs/defmt/compare/defmt-macros-v1.3.0...main
+[defmt-macros-v1.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.3.0
 [defmt-macros-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.2.0
 [defmt-macros-v1.1.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.1.1
 [defmt-macros-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-macros-v1.1.0
@@ -474,7 +474,7 @@ Initial release
 
 ### [defmt-macros-next]
 
-### [defmt-macros-v1.2.1] (2026-12-07)
+### [defmt-macros-v1.3.0] (2026-12-07)
 
 * [#1117](https://github.com/knurling-rs/defmt/pull/1117) Fix `#[derive(Format)]` enums with exactly 256 or 65536 variants encoding a wider discriminant than the decoder reads
 
@@ -551,8 +551,8 @@ Initial release
 
 > A tool that decodes defmt logs and prints them to the console
 
-[defmt-print-next]: https://github.com/knurling-rs/defmt/compare/defmt-print-v1.2.1...main
-[defmt-print-v1.2.1]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.2.1
+[defmt-print-next]: https://github.com/knurling-rs/defmt/compare/defmt-print-v1.3.0...main
+[defmt-print-v1.3.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.3.0
 [defmt-print-v1.2.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.2.0
 [defmt-print-v1.1.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.1.0
 [defmt-print-v1.0.0]: https://github.com/knurling-rs/defmt/releases/tag/defmt-print-v1.0.0
@@ -575,7 +575,7 @@ Initial release
 
 ### [defmt-print-next]
 
-### [defmt-print-v1.2.1] (2026-12-07)
+### [defmt-print-v1.3.0] (2026-12-07)
 
 ### [defmt-print-v1.2.0] (2026-10-15)
 
@@ -990,6 +990,8 @@ Initial release
 ### [defmt-test-next]
 
 ### [defmt-test-v0.5.2] (2026-12-07)
+
+* Update `defmt-test-macros` to 0.3.5.
 
 ### [defmt-test-v0.5.1] (2026-10-15)
 

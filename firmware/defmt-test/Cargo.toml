@@ -12,5 +12,5 @@ version = "0.5.2"
 
 [dependencies]
 semihosting = { version = "0.1" }
-defmt = { version = "1", path = "../../defmt" }
+defmt = { version = "1.3.0", path = "../../defmt" }
 defmt-test-macros = { version = "=0.3.5", path = "macros" }
