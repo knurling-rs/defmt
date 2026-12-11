@@ -992,6 +992,110 @@ mod tests {
     }
 
     #[test]
+    fn display_outer_hint_reaches_nested_struct_fields() {
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Info, "x={:x}".to_owned()),
+            TableEntry::new_without_symbol(Tag::Derived, "S {{ t: {=?:?} }}".to_owned()),
+            TableEntry::new_without_symbol(Tag::Derived, "T {{ x: {=u8:?} }}".to_owned()),
+        ];
+
+        let table = test_table_with_timestamp(entries, "{=u8:us}");
+
+        let bytes = [
+            0, 0, // index
+            2, // timestamp
+            1, 0, // index of S
+            2, 0,  // index of T
+            42, // value
+        ];
+
+        let frame = table.decode(&bytes).unwrap().0;
+        assert_eq!(
+            frame.display(false).to_string(),
+            "0.000002 INFO x=S { t: T { x: 2a } }",
+        );
+    }
+
+    #[test]
+    fn display_outer_hint_reaches_array_field_of_derived_struct() {
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Info, "{:x}".to_owned()),
+            TableEntry::new_without_symbol(Tag::Derived, "Foo {{ bar: {=?:?} }}".to_owned()),
+            TableEntry::new_without_symbol(Tag::Prim, "{=[u8; 4]}".to_owned()),
+        ];
+
+        let table = test_table_with_timestamp(entries, "{=u8:us}");
+
+        let bytes = [
+            0, 0, // index
+            2, // timestamp
+            1, 0, // index of Foo
+            2, 0, // index of [u8; 4]
+            10, 11, 12, 13, // array
+        ];
+
+        let frame = table.decode(&bytes).unwrap().0;
+        assert_eq!(
+            frame.display(false).to_string(),
+            "0.000002 INFO Foo { bar: [a, b, c, d] }",
+        );
+    }
+
+    #[test]
+    fn display_outer_hint_keeps_string_quotes() {
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Info, "x={:x}".to_owned()),
+            TableEntry::new_without_symbol(
+                Tag::Derived,
+                "S {{ x: {=str:?}, n: {=i8:?} }}".to_owned(),
+            ),
+        ];
+
+        let table = test_table_with_timestamp(entries, "{=u8:us}");
+
+        let bytes = [
+            0, 0, // index
+            2, // timestamp
+            1, 0, // index of S
+            5, 0, 0, 0, b'H', b'e', b'l', b'l', b'o', // x
+            0xff, // n
+        ];
+
+        let frame = table.decode(&bytes).unwrap().0;
+        assert_eq!(
+            frame.display(false).to_string(),
+            "0.000002 INFO x=S { x: \"Hello\", n: ff }",
+        );
+    }
+
+    #[test]
+    fn display_debug_hint_quotes_strings_in_nested_fields() {
+        // like `Option<T>` with `T` a struct that has an unhinted string field
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Info, "x={:x}".to_owned()),
+            TableEntry::new_without_symbol(Tag::Derived, "Some({=?:?})".to_owned()),
+            TableEntry::new_without_symbol(Tag::Derived, "G {{ s: {=str}, n: {=u8} }}".to_owned()),
+        ];
+
+        let table = test_table_with_timestamp(entries, "{=u8:us}");
+
+        let bytes = [
+            0, 0, // index
+            2, // timestamp
+            1, 0, // index of Some
+            2, 0, // index of G
+            2, 0, 0, 0, b'h', b'i', // s
+            42,   // n
+        ];
+
+        let frame = table.decode(&bytes).unwrap().0;
+        assert_eq!(
+            frame.display(false).to_string(),
+            "0.000002 INFO x=Some(G { s: \"hi\", n: 2a })",
+        );
+    }
+
+    #[test]
     fn display_use_outer_type_hint() {
         let entries = vec![
             TableEntry::new_without_symbol(Tag::Info, "x={:b}".to_owned()),

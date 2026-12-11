@@ -661,6 +661,7 @@ Initial release
 
 ### [defmt-decoder-next]
 
+* [#1145](https://github.com/knurling-rs/defmt/pull/1145) Let an outer display hint reach fields of derived structs and nested `Format` values (`:?` no longer blocks it for integers and byte slices)
 * [#1120](https://github.com/knurling-rs/defmt/pull/1120) Don't preallocate a format slice from its wire length
 * [#1066](https://github.com/knurling-rs/defmt/pull/1066) Add support for biased, wrapped index decoding
 
