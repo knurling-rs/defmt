@@ -661,6 +661,7 @@ Initial release
 
 ### [defmt-decoder-next]
 
+* [#1130](https://github.com/knurling-rs/defmt/pull/1130) Bound the nesting depth of a frame
 * [#1120](https://github.com/knurling-rs/defmt/pull/1120) Don't preallocate a format slice from its wire length
 * [#1066](https://github.com/knurling-rs/defmt/pull/1066) Add support for biased, wrapped index decoding
 

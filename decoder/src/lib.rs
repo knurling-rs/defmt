@@ -1063,6 +1063,74 @@ mod tests {
         assert_eq!(table.decode(&bytes), Err(DecodeError::UnexpectedEof));
     }
 
+    /// Builds a table whose enum format `None|Some({=?})` refers to itself, and a frame
+    /// that nests `levels` of it: the index of the enum format and the variant `Some` for
+    /// each level (3 bytes), and the variant `None` at the end.
+    fn self_referencing_frame(levels: usize) -> (Table, Vec<u8>) {
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Derived, "None|Some({=?})".to_owned()),
+            TableEntry::new_without_symbol(Tag::Info, "{=?}".to_owned()),
+        ];
+
+        let mut bytes = vec![1, 0]; // frame index
+        for _ in 0..levels {
+            bytes.extend_from_slice(&[
+                0, 0, // Format index to table entry: `None|Some({=?})`
+                1, // variant `Some`
+            ]);
+        }
+        bytes.extend_from_slice(&[
+            0, 0, // Format index to table entry: `None|Some({=?})`
+            0, // variant `None`
+        ]);
+
+        (test_table(entries), bytes)
+    }
+
+    #[test]
+    fn self_referencing_format_nested_too_deep_is_an_error() {
+        // 4000 levels of 3 bytes each is a frame of 12 kB. Without a limit on the nesting
+        // depth, decoding it overflows the stack and aborts the process.
+        let (table, bytes) = self_referencing_frame(4000);
+        assert_eq!(table.decode(&bytes), Err(DecodeError::Malformed));
+    }
+
+    #[test]
+    fn format_slice_nested_too_deep_is_an_error() {
+        let entries = vec![
+            TableEntry::new_without_symbol(Tag::Derived, "None|Some({=[?]})".to_owned()),
+            TableEntry::new_without_symbol(Tag::Info, "{=[?]}".to_owned()),
+        ];
+        let table = test_table(entries);
+
+        let mut bytes = vec![1, 0]; // frame index
+        for _ in 0..4000 {
+            bytes.extend_from_slice(&[
+                1, 0, 0, 0, // number of elements in `FormatSlice`: 1
+                0, 0, // Format index to table entry: `None|Some({=[?]})`
+                1, // variant `Some`
+            ]);
+        }
+        bytes.extend_from_slice(&[
+            1, 0, 0, 0, // number of elements in `FormatSlice`: 1
+            0, 0, // Format index to table entry: `None|Some({=[?]})`
+            0, // variant `None`
+        ]);
+
+        assert_eq!(table.decode(&bytes), Err(DecodeError::Malformed));
+    }
+
+    #[test]
+    fn nesting_at_the_depth_limit_is_decoded() {
+        // The format of the frame is the first level, and each `Some` and the final
+        // `None` add one more.
+        let (table, bytes) = self_referencing_frame(decoder::MAX_NESTING_DEPTH - 2);
+        assert!(table.decode(&bytes).is_ok());
+
+        let (table, bytes) = self_referencing_frame(decoder::MAX_NESTING_DEPTH - 1);
+        assert_eq!(table.decode(&bytes), Err(DecodeError::Malformed));
+    }
+
     #[test]
     fn display_u8_vec() {
         let entries = vec![
