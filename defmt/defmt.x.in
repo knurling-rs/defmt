@@ -36,8 +36,10 @@ SECTIONS
     *(.defmt.error.*);
     __DEFMT_MARKER_ERROR_END = .;
 
-    /* Everything user-defined */
-    *(.defmt.*);
+    /* Everything user-defined, except `.defmt.end` and `.defmt.end.*`.
+       Linker wildcards have no negative lookahead, so match each prefix
+       that cannot be the reserved `end` namespace. */
+    *(.defmt.[!e]* .defmt.e .defmt.e[!n]* .defmt.en .defmt.en[!d]* .defmt.end[!.]*);
 
     __DEFMT_MARKER_END = .;
 
