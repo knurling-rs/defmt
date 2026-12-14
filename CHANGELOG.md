@@ -577,6 +577,8 @@ Initial release
 
 ### [defmt-print-v1.3.0] (2026-12-07)
 
+* [#1146](https://github.com/knurling-rs/defmt/pull/1146) Update `defmt-decoder` to 1.3.0.
+
 ### [defmt-print-v1.2.0] (2026-10-15)
 
 * [#1095](https://github.com/knurling-rs/defmt/pull/1095) Exit on EOF instead of busy-looping when the serial device is unplugged or the tcp connection is closed
@@ -991,7 +993,7 @@ Initial release
 
 ### [defmt-test-v0.5.2] (2026-12-07)
 
-* Update `defmt-test-macros` to 0.3.5.
+* [#1146](https://github.com/knurling-rs/defmt/pull/1146) Update `defmt-test-macros` to 0.3.5.
 
 ### [defmt-test-v0.5.1] (2026-10-15)
 
