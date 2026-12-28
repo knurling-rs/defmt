@@ -7,10 +7,22 @@ use crate::{Arg, DecodeContext, DecodeError, FormatSliceElement, Table};
 use byteorder::{ReadBytesExt, LE};
 use defmt_parser::{get_max_bitfield_range, Fragment, Parameter, Type};
 
+/// Maximum number of `decode_format` calls that are active at the same time.
+///
+/// The decoder calls itself for every nested `{=?}`, `{=[?]}`, `{=[?; N]}` and
+/// format sequence entry. A corrupt or misframed frame can nest one level per few
+/// bytes, so without a limit a frame of a few kilobytes overflows the stack, and a
+/// stack overflow aborts the process. Real `defmt::Format` types nest only a few
+/// levels (the deepest in this repository is 3), so 64 is generous and its stack
+/// use stays far below the 2 MiB stack of a spawned thread.
+pub(crate) const MAX_NESTING_DEPTH: usize = 64;
+
 pub(crate) struct Decoder<'t, 'b, 'i> {
     table: &'t Table,
     context: &'i DecodeContext,
     pub bytes: &'b [u8],
+    /// Number of `decode_format` calls that are active now.
+    depth: usize,
 }
 
 impl<'t, 'b, 'i> Decoder<'t, 'b, 'i> {
@@ -19,6 +31,7 @@ impl<'t, 'b, 'i> Decoder<'t, 'b, 'i> {
             table,
             context,
             bytes,
+            depth: 0,
         }
     }
 
@@ -105,7 +118,20 @@ impl<'t, 'b, 'i> Decoder<'t, 'b, 'i> {
     }
 
     /// Decodes arguments from the stream, according to `format`.
+    ///
+    /// Returns `DecodeError::Malformed` when the frame nests more than
+    /// `MAX_NESTING_DEPTH` formats.
     pub fn decode_format(&mut self, format: &str) -> Result<Vec<Arg<'t>>, DecodeError> {
+        if self.depth >= MAX_NESTING_DEPTH {
+            return Err(DecodeError::Malformed);
+        }
+        self.depth += 1;
+        let result = self.decode_format_inner(format);
+        self.depth -= 1;
+        result
+    }
+
+    fn decode_format_inner(&mut self, format: &str) -> Result<Vec<Arg<'t>>, DecodeError> {
         let mut args = vec![]; // will contain the deserialized arguments on return
         let mut params = defmt_parser::parse(format, defmt_parser::ParserMode::ForwardsCompatible)
             .map_err(|_| DecodeError::Malformed)?

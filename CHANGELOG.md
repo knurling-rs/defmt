@@ -673,6 +673,8 @@ Initial release
 
 ### [defmt-decoder-next]
 
+* [#1130](https://github.com/knurling-rs/defmt/pull/1130) Bound the nesting depth of a frame
+
 ### [defmt-decoder-v1.3.0] (2026-12-07)
 
 * [#1120](https://github.com/knurling-rs/defmt/pull/1120) Don't preallocate a format slice from its wire length
